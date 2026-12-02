@@ -804,6 +804,21 @@ button.bt-n{justify-self:start;max-width:100%}
 .arm-d dt{color:var(--mute);white-space:nowrap}
 .arm-d dd{font-variant-numeric:tabular-nums}
 .tbl.armt th,.tbl.armt td{padding-left:3px;padding-right:3px}
+
+.seg.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.arm-rule{padding-top:0}
+.arm-in>.hint{margin-top:8px}
+.arm-bw+.arm-bw{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.arm-b{grid-template-columns:62px minmax(0,1fr);margin-top:0}
+.arm-b3{margin-top:6px}
+.arm-b3 .field-l{margin-bottom:3px}
+.arm-x{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;margin-bottom:var(--s2);color:var(--mute);font-size:var(--fs-xs);font-weight:500}
+.arm-goal{display:grid;grid-template-columns:132px minmax(0,1fr);gap:var(--s2);align-items:end;margin-bottom:var(--s2)}
+.arm-st{display:grid;gap:6px;margin:4px 0 0;padding:0;list-style:none;counter-reset:st;font-size:var(--fs-sm);line-height:1.5}
+.arm-st li{position:relative;padding-left:26px;counter-increment:st}
+.arm-st li::before{content:counter(st);position:absolute;left:0;top:1px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--surface-3);color:var(--text-2);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+#armplan .arm-d{padding-top:8px;border-top:1px solid var(--line)}
+#armplan>.hint{margin-top:8px}
 </style>
 <script>try{if(JSON.parse(localStorage.getItem('tempal-ore-map-v2')||'{}').theme==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
 </head>
@@ -1006,36 +1021,45 @@ button.bt-n{justify-self:start;max-width:100%}
     </div>
       <div id="cv-arm" hidden>
       <section class="sec">
-        <div class="sec-h"><h2>재료와 강화석 값</h2><span class="sec-x">거래소 값(다이아)을 넣습니다.</span></div>
-        <div class="seg two" id="armmode" role="group" aria-label="값을 넣는 방법">
-          <button type="button" data-am="g" aria-pressed="true">등급별 같은 값</button>
-          <button type="button" data-am="i" aria-pressed="false">재료마다 따로</button>
+        <div class="sec-h"><h2>세는 기준</h2><span class="sec-x">무엇을 비용으로 볼지 고릅니다.</span></div>
+        <div class="seg three" id="armmode" role="group" aria-label="세는 기준">
+          <button type="button" data-am="c" aria-pressed="true">재료 개수</button>
+          <button type="button" data-am="g" aria-pressed="false">등급별 값</button>
+          <button type="button" data-am="i" aria-pressed="false">재료마다 값</button>
         </div>
         <div id="armprice" class="arm-in"></div>
-        <p class="hint">‘골드 1만’은 골드 1만이 다이아로 얼마인지입니다. 비워 두면 골드는 따로 보여 주기만 합니다. 축복 강화석은 값을 넣어야 계산에 넣습니다.</p>
       </section>
       <section class="sec">
         <div class="sec-h"><h2>이번 주 보너스 품목</h2><span class="sec-x">서버마다 다릅니다.</span></div>
         <div id="armbonus"></div>
-        <p class="hint">게임의 ‘주간 납품 성공 보너스 품목’을 보고 고릅니다. 오른쪽 칸에는 거래 가능한 그 장비를 살 때 값을 넣습니다.</p>
+        <p class="hint">게임의 ‘주간 납품 성공 보너스 품목’을 보고 고릅니다. ‘납품된 수’는 게임에 보이는 (3/10)의 앞 숫자입니다. 배율은 게임 표의 값이 들어가 있고, 다르게 보이면 고쳐 넣습니다.</p>
         <label class="sw-row"><span><span class="sw-t">내가 만든 귀속 장비도 보너스를 받음</span><span class="sw-d">제작 성공품은 귀속으로 나옵니다. 보너스 품목은 거래 가능한 쪽이라, 끄면 제작품에는 보너스를 넣지 않습니다.</span></span><input type="checkbox" class="switch" role="switch" data-asw="bnd"></label>
         <label class="sw-row"><span><span class="sw-t">보너스를 보상에 더해서 줌</span><span class="sw-d">끄면 150%를 1.5배로, 켜면 2.5배로 셉니다.</span></span><input type="checkbox" class="switch" role="switch" data-asw="add"></label>
         <label class="sw-row"><span><span class="sw-t">대장장이 등급이 명장 이상</span><span class="sw-d">에픽 제작 대성공이 시그니처(+7까지 안전)로 나옵니다.</span></span><input type="checkbox" class="switch" role="switch" data-asw="sig"></label>
       </section>
       <section class="sec">
-        <div class="sec-h"><h2>납품 효율</h2><span class="sec-x">템빨 코인 1개를 얻는 데 드는 값</span></div>
+        <div class="sec-h"><h2>납품 효율</h2><span class="sec-x">템빨 코인 1개를 얻는 데 드는 것</span></div>
+        <label class="arm-x"><span>따로 볼 품목</span><select id="armx" class="select" aria-label="따로 볼 품목"></select></label>
         <div id="armout"></div>
         <details class="disc more"><summary>계산 방식</summary>
           <ul class="more-b">
-            <li>장비 하나를 만들어 목표 단계까지 강화하고, 도중에 파괴되면 그 장비는 잃는 것으로 셉니다. <b>코인 1개당 값 = 장비 1개에 드는 평균 비용 ÷ 장비 1개가 주는 평균 코인</b>입니다.</li>
-            <li>등급마다 제작비가 가장 싼 장비를 고릅니다. 같은 등급·같은 단계면 어떤 장비든 코인이 같기 때문입니다.</li>
+            <li>장비 하나를 만들어 목표 단계까지 강화하고, 도중에 파괴되면 그 장비는 잃는 것으로 셉니다. <b>코인 1개당 = 장비 1개에 드는 평균 비용 ÷ 장비 1개가 주는 평균 코인</b>입니다.</li>
+            <li>등급 카드는 그 등급에서 가장 싸게 만드는 장비입니다. 같은 등급·같은 단계면 어떤 장비든 코인이 같기 때문입니다. 다른 장비는 ‘따로 볼 품목’에서 고릅니다.</li>
+            <li>값을 넣지 않은 재료는 하위 재료로 직접 만들어 쓰는 것으로 풉니다(상급 재료 = 노멀 10개, 제작법 = 조각 10개). 그때 드는 골드도 더합니다.</li>
             <li>축복 강화석 값을 넣으면 단계마다 일반과 축복 중 어느 쪽이 싼지 모두 따져 가장 싼 조합을 씁니다. +2가 떠서 납품할 수 없는 +11이 되는 단계에서는 쓰지 않습니다.</li>
-            <li>제작 대성공(노멀·레어 5%, 에픽 3%)이 +6으로 나오는 것까지 넣었습니다. 파괴될 때 돌려받는 재료(노멀 1개, 레어 5개, 에픽 상급 재료 1개)도 값으로 뺐습니다.</li>
+            <li>제작 대성공(노멀·레어 5%, 에픽 3%)이 +6으로 나오는 것까지 넣었습니다. 파괴될 때 돌려받는 재료(노멀 1개, 레어 5개, 에픽 상급 재료 1개)도 뺐습니다.</li>
             <li>넣지 않은 것: 에픽이 파괴될 때 확률로 더 받는 제작법 조각·축복 강화석(확률이 게임 설치 파일에 없음), 파괴 보호권, 행운 능력치, 제작 능력치로 오르는 대성공 확률.</li>
-            <li>보너스는 서버 전체에서 정해진 개수까지만 적용됩니다. 한도가 차면 보너스 없는 값(등급 카드)으로 보세요.</li>
             <li>귀속 장비가 보너스를 받는지, 보너스 150%가 1.5배인지 2.5배인지는 게임 설치 파일로 확정할 수 없습니다. 한 번 납품해 보고 스위치를 맞춰 주세요.</li>
           </ul>
         </details>
+      </section>
+      <section class="sec">
+        <div class="sec-h"><h2>목표 코인까지</h2><span class="sec-x">모을 때까지 드는 것</span></div>
+        <div class="arm-goal">
+          <label class="field"><span class="field-l">모을 코인</span><span class="field-c"><input type="number" inputmode="numeric" min="0" step="any" data-agoal placeholder="예: 10000"><span class="unit">개</span></span></label>
+          <label class="field"><span class="field-l">방법</span><select id="armpsel" class="select" aria-label="목표까지 쓸 방법"></select></label>
+        </div>
+        <div id="armplan"></div>
       </section>
       <div id="armref"></div>
       </div>
@@ -1277,7 +1301,7 @@ const CLS_T=['원거리 없음','공격 유형 미확인','원거리·마법 있
 
 /* ---- 상태 ---- */
 const KEY='tempal-ore-map-v2';
-const state={chart:'west',sel:{},region:null,labels:true,rings:true,lyBoss:true,lyArea:false,lyQuest:false,lyPlace:false,lyMob:false,skipR:true,myLv:0,sort:'rate',mix:true,size:1,tab:'map',hideR:false,spd:6,tk:100,share:1,mobOv:{},sale:{min:'',cnt:'',fee:'',lines:[]},seen:false,collapsed:false,fav:{},favOnly:false,pick:null,dexv:'mat',theme:'light',bt:{},btAlert:true,btLead:3,btf:'',mreg:'',guild:{code:'',nick:''},btDel:{},calcv:'mine',arm:{mode:'g',g:{n:'',r:'',e:'',s:'',b:''},p:{},gold:'',bon:['','','',''],buy:{},sig:false,add:false,bnd:false}};
+const state={chart:'west',sel:{},region:null,labels:true,rings:true,lyBoss:true,lyArea:false,lyQuest:false,lyPlace:false,lyMob:false,skipR:true,myLv:0,sort:'rate',mix:true,size:1,tab:'map',hideR:false,spd:6,tk:100,share:1,mobOv:{},sale:{min:'',cnt:'',fee:'',lines:[]},seen:false,collapsed:false,fav:{},favOnly:false,pick:null,dexv:'mat',theme:'light',bt:{},btAlert:true,btLead:3,btf:'',mreg:'',guild:{code:'',nick:''},btDel:{},calcv:'mine',arm:{mode:'c',g:{n:'',r:'',e:'',s:'',b:''},p:{},gold:'',bon:['','','',''],done:['','','',''],pct:['','','',''],buy:{},x:'',goal:'',plan:'',sig:false,add:false,bnd:false}};
 function mobClass(id){const o=state.mobOv[id];if(o)return o==='r'?2:0;const m=D.monsters[id];if(m.a)return /원거리|마법/.test(m.a)?2:0;return R_SURE.some(k=>m.n.includes(k))?2:1}
 const mobType=id=>state.mobOv[id]?(state.mobOv[id]==='r'?'원거리(직접 수정)':'근접(직접 수정)'):(D.monsters[id].a||'유형 미확인');
 const areaClass=a=>Math.max(0,...a.mon.map(mobClass));
@@ -1315,7 +1339,9 @@ try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){
   if(['mat','craft','mob','ref'].includes(s.dexv))state.dexv=s.dexv;
   if(s.calcv==='arm'||s.calcv==='mine')state.calcv=s.calcv;
   if(s.arm&&typeof s.arm==='object'){const A=s.arm,a=state.arm,str=v=>typeof v==='string'&&v.length<14?v:typeof v==='number'?String(v):'';
-    a.mode=A.mode==='i'?'i':'g';a.gold=str(A.gold);a.sig=!!A.sig;a.add=!!A.add;a.bnd=!!A.bnd;
+    a.mode=['c','g','i'].includes(A.mode)?A.mode:'c';a.gold=str(A.gold);a.goal=str(A.goal);a.sig=!!A.sig;a.add=!!A.add;a.bnd=!!A.bnd;
+    if(Number.isInteger(A.x))a.x=A.x;if(typeof A.plan==='string'&&A.plan.length<12)a.plan=A.plan;
+    for(const k of['done','pct'])if(Array.isArray(A[k]))a[k]=a[k].map((x,i)=>str(A[k][i]));
     if(A.g&&typeof A.g==='object')for(const k in a.g)a.g[k]=str(A.g[k]);
     for(const k of['p','buy'])if(A[k]&&typeof A[k]==='object')for(const r in A[k])if(/^\d{1,9}$/.test(r)&&str(A[k][r]))a[k][r]=str(A[k][r]);
     if(Array.isArray(A.bon))a.bon=a.bon.map((x,i)=>Number.isInteger(A.bon[i])?A.bon[i]:'')}
@@ -2758,7 +2784,8 @@ on('infoextra','click',e=>{const b=e.target.closest('[data-goalo]');if(!b)return
 })();
 renderPatch();renderDex();renderInfoExtra();setDexView(state.dexv);
 /* ---- 왕실 무기고 납품 효율 ----
-   장비 하나를 만들어(또는 사서) 목표 단계까지 강화해 납품할 때, 템빨 코인 1개를 얻는 데 드는 값을 구한다.
+   장비 하나를 만들어(또는 사서) 목표 단계까지 강화해 납품할 때, 템빨 코인 1개를 얻는 데 드는 것을 구한다.
+   세는 기준은 셋이다: 재료 개수(c), 등급별 값(g), 재료마다 값(i). 값을 넣지 않은 재료는 하위 재료로 만들어 쓰는 것으로 푼다.
    목표 단계마다 단계별 강화석(일반·축복) 조합을 모두 따져 가장 싼 것을 고른다. */
 const ARM=D.armory||null,AGK={'노멀':'n','레어':'r','에픽':'e'},AKN={w:'무기',a:'방어구',c:'장신구'};
 const armV=s=>{if(s===''||s==null)return null;const v=+s;return isFinite(v)&&v>=0?v:null};
@@ -2767,25 +2794,45 @@ const ARMC=ARM?ARM.items.map(x=>{const cs=CRAFT_BY[x[0]]||[],ci=cs.length?cs[0]:
 const ARMBY={};for(const c of ARMC)ARMBY[c.r]=c;
 const ARMS=ARM?['w','a','c'].flatMap(k=>ARM.ench[k]?[ARM.ench[k].sc[0],ARM.ench[k].sc[1]]:[]):[];
 const ARMM=(()=>{const s=new Set();for(const c of ARMC)if(c.ci>=0&&!c.hid)for(const g of CRAFT[c.ci][6])s.add(g[0]);return[...s].sort((a,b)=>(GRO[itG(a)]||0)-(GRO[itG(b)]||0)||itN(a).localeCompare(itN(b),'ko'))})();
-/* 재료·강화석 하나의 값(다이아). 축복 강화석은 값이 비어 있으면 쓰지 않는다는 뜻으로 null 을 준다 */
-function armPrice(r){
-  const a=state.arm;if(a.mode==='i'){const v=armV(a.p[r]);if(v!=null)return v}
-  const i=ARMS.indexOf(r);if(i>=0)return i%2?armV(a.g.b):armV(a.g.s)||0;
-  return armV(a.g[AGK[itG(r)]])||0;
+let ARMPC=new Map();
+/* 사용자가 넣은 값(다이아). 없으면 null. 재료 개수 기준에서는 값을 쓰지 않는다 */
+function armSet(r){
+  const a=state.arm,i=ARMS.indexOf(r);if(a.mode==='c')return null;
+  if(a.mode==='i'){const v=armV(a.p[r]);if(v!=null)return v}
+  return armV(i>=0?(i%2?a.g.b:a.g.s):a.g[AGK[itG(r)]]);
 }
-const armFb=r=>{const a=state.arm,i=ARMS.indexOf(r),v=armV(i>=0?(i%2?a.g.b:a.g.s):a.g[AGK[itG(r)]]);return v!=null?armF(v):i>=0&&i%2?'안 씀':'0'};
+const armSub=r=>{const cs=CRAFT_BY[r];return cs&&cs.length===1?CRAFT[cs[0]]:null};
+const armYield=c=>(c[1]*c[4]+((c[8]||{}).gn||c[1])*c[5])/100;
+/* 재료 하나에 드는 것 [다이아 또는 재료 개수, 골드]. 값이 없고 제작법이 하나뿐이면 하위 재료로 푼다 */
+function armCost(r,dp){
+  dp=dp||0;if(!dp&&ARMPC.has(r))return ARMPC.get(r);
+  let out;const v=armSet(r);
+  if(v!=null)out=[v,0];
+  else if(ARMS.indexOf(r)>=0)out=[0,0];
+  else{const c=dp<3?armSub(r):null,y=c?armYield(c):0;
+    if(y>0){let d=0,g=c[3]||0;for(const m of c[6]){const s=armCost(m[0],dp+1);d+=m[1]*s[0];g+=m[1]*s[1]}out=[d/y,g/y]}
+    else out=[state.arm.mode==='c'?1:0,0]}
+  if(!dp)ARMPC.set(r,out);return out;
+}
+/* 재료 n개를 실제로 구해야 하는 끝 재료로 푼다(값을 넣은 재료는 그대로 산다고 본다) */
+function armExpand(r,n,acc,dp){
+  dp=dp||0;const c=armSet(r)==null&&ARMS.indexOf(r)<0&&dp<3?armSub(r):null,y=c?armYield(c):0;
+  if(y>0)for(const m of c[6])armExpand(m[0],n*m[1]/y,acc,dp+1);else acc[r]=(acc[r]||0)+n;return acc;
+}
+const armFb=r=>{const v=armSet(r),i=ARMS.indexOf(r);return v!=null?armF(v):i>=0?(i%2?'안 씀':'0'):armSub(r)?'직접 제작':'0'};
 /* bon = [성공품에 붙는 보너스 배수, 대성공품에 붙는 배수]. buy 가 있으면 사서 납품하는 경우다 */
 function armOpt(c,bon,buy,w){
   let dia=0,gold=0,q=0,ge=0,sig=false;
   if(buy!=null)dia=buy;
-  else{const cr=CRAFT[c.ci],x=cr[8]||{},ok=(cr[4]+cr[5])/100||1;
-    for(const g of cr[6])dia+=g[1]*armPrice(g[0]);dia/=ok;gold=(cr[3]||0)/ok;
+  else{const cr=CRAFT[c.ci],x=cr[8]||{},ok=(cr[4]+cr[5])/100||1;gold=cr[3]||0;
+    for(const g of cr[6]){const s=armCost(g[0]);dia+=g[1]*s[0];gold+=g[1]*s[1]}dia/=ok;gold/=ok;
     if(x.ge&&x.ge<ARM.lv0+ARM.rw[c.g].length){q=cr[5]/(cr[4]+cr[5]);ge=x.ge;sig=!!(state.arm.sig&&x.sig)}}
-  return{g:c.g,k:c.k,dia,gold,q,ge,sig,ref:c.fr?c.fn*armPrice(c.fr):0,bon,w};
+  const rf=c.fr?armCost(c.fr):[0,0];
+  return{g:c.g,k:c.k,dia,gold,q,ge,sig,ref:[c.fn*rf[0],c.fn*rf[1]],bon,w};
 }
 function armEval(o){
   const E=ARM.ench[o.k],rw=ARM.rw[o.g],fee=ARM.fee[o.g]||0,L0=ARM.lv0,LM=L0+rw.length-1,P=ARM.probs;
-  const pN=armPrice(E.sc[0])||0,pB=E.b!=null?armPrice(E.sc[1]):null;
+  const pN=armCost(E.sc[0])[0],pB=E.b!=null?armSet(E.sc[1]):null;
   const T=[P[E.n],pB!=null?P[E.b]:null],TS=o.sig&&E.sn!=null?[P[E.sn],pB!=null&&E.sb!=null?P[E.sb]:null]:T,wt=o.w||1e-9,out=[];
   const run=(N,m)=>{let coins=0,gold=o.gold,sn=0,sb=0,del=0,brk=0;
     for(const[st,pw,tb,bm]of[[0,1-o.q,T,o.bon[0]],[o.ge,o.q,TS,o.bon[1]]]){if(!(pw>0))continue;const p=new Float64Array(LM+3);p[st]=pw;
@@ -2793,7 +2840,7 @@ function armEval(o){
         if(s>=N){coins+=x*rw[s-L0]*bm;del+=x;continue}
         const ub=!!tb[1]&&(m>>s&1)===1&&s+2<=LM,row=tb[ub?1:0][s],f=x/(1-row[2]/100);
         if(ub)sb+=f;else sn+=f;gold+=f*fee;p[s+1]+=f*row[0]/100;p[s+2]+=f*row[1]/100;brk+=f*row[3]/100}}
-    const dia=o.dia+sn*pN+sb*(pB||0)-brk*o.ref;
+    const dia=o.dia+sn*pN+sb*(pB||0)-brk*o.ref[0];gold-=brk*o.ref[1];
     return{N,m,coins,dia,gold,sn,sb,del,brk,key:coins>0?(dia+gold*wt)/coins:Infinity}};
   for(let N=L0;N<=LM;N++){let best=run(N,0);
     if(T[1])for(let m=1;m<1<<Math.min(N,LM-1);m++){const r=run(N,m);if(r.key<best.key-1e-12)best=r}
@@ -2801,69 +2848,121 @@ function armEval(o){
   return out;
 }
 function armCalc(){
-  const a=state.arm,gr=armV(a.gold),w=gr!=null?gr/1e4:0,sig=new Map(),cards=[],low=(p,r)=>r.key<p.key?r:p;
+  ARMPC=new Map();
+  const a=state.arm,cnt=a.mode==='c',gr=cnt?null:armV(a.gold),w=gr!=null?gr/1e4:0,sig=new Map(),cards=[],low=(p,r)=>r.key<p.key?r:p;
   for(const c of ARMC){if(c.ci<0||c.hid)continue;const o=armOpt(c,[1,1],null,w),k=[o.g,o.k,o.dia,o.gold,o.q,o.ge,o.sig,o.ref].join('|');
     let e=sig.get(k);if(!e){e={o,its:[],res:armEval(o)};e.best=e.res.reduce(low);sig.set(k,e)}e.its.push(c)}
   for(const g of Object.keys(ARM.rw).sort((p,q)=>(GRO[p]||0)-(GRO[q]||0))){let b=null;for(const e of sig.values())if(e.o.g===g&&(!b||e.best.key<b.best.key-1e-12))b=e;
     if(b)cards.push({id:'g'+g,g,o:b.o,res:b.res,best:b.best,its:b.its})}
+  const xc=ARMBY[a.x];
+  if(xc&&xc.ci>=0){const o=armOpt(xc,[1,1],null,w),res=armEval(o);cards.push({id:'x',g:xc.g,o,res,best:res.reduce(low),its:[xc],own:true})}
   ARM.bonus.forEach((bn,i)=>{const r=a.bon[i],c=r&&ARMBY[r];if(!c||c.b!==i)return;
-    const buy=armV(a.buy[r]),mul=a.add?1+bn[0]/100:bn[0]/100,x=c.ci>=0?CRAFT[c.ci][8]||{}:{},bd=!a.bnd&&!!x.bd;
-    if(buy==null&&(c.ci<0||(bd&&!x.gu))){cards.push({id:'b'+i,g:c.g,bi:i,its:[c],need:c.ci<0?1:2});return}
+    const pv=armV(a.pct[i]),pct=pv?pv:bn[0],left=Math.max(0,bn[1]-Math.floor(armV(a.done[i])||0)),base={id:'b'+i,g:c.g,bi:i,its:[c],pct,left};
+    if(!left){cards.push(Object.assign(base,{need:3}));return}
+    const buy=cnt?null:armV(a.buy[r]),mul=a.add?1+pct/100:pct/100,x=c.ci>=0?CRAFT[c.ci][8]||{}:{},bd=!a.bnd&&!!x.bd;
+    if(buy==null&&c.ci<0){cards.push(Object.assign(base,{need:cnt?4:1}));return}
+    if(buy==null&&bd&&!x.gu){cards.push(Object.assign(base,{need:2}));return}
     const o=armOpt(c,buy!=null?[mul,mul]:[bd?1:mul,mul],buy,w),res=armEval(o);
-    cards.push({id:'b'+i,g:c.g,bi:i,o,res,best:res.reduce(low),its:[c],buy:buy!=null,part:buy==null&&bd})});
+    cards.push(Object.assign(base,{o,res,best:res.reduce(low),buy:buy!=null,part:buy==null&&bd}))});
   cards.sort((p,q)=>(p.need?Infinity:p.best.key)-(q.need?Infinity:q.best.key));
   const any=cards.some(c=>!c.need&&c.res.some(r=>r.dia>0));
-  return{cards,w,U:gr!=null?'tot':any?'dia':'gold'};
+  return{cards,w,U:cnt?'cnt':gr!=null?'tot':any?'dia':'gold'};
 }
-const armPer=(r,U,w)=>U==='tot'?(r.dia+r.gold*w)/r.coins:U==='dia'?r.dia/r.coins:r.gold/r.coins;
-const armUnit=U=>U==='gold'?'골드':'다이아';
+const armPer=(r,U,w)=>U==='tot'?(r.dia+r.gold*w)/r.coins:U==='gold'?r.gold/r.coins:r.dia/r.coins;
+const armAmt=(v,U)=>U==='cnt'?'재료 <b>'+armF(v)+'</b>개':(U==='gold'?'골드 ':'다이아 ')+'<b>'+armF(v)+'</b>';
+const armBoth=(d,g,U,w)=>U==='tot'?'다이아 <b>'+armF(d+g*w)+'</b> <span class="cxt">(골드 포함)</span>':U==='gold'?'골드 <b>'+armF(g)+'</b>':armAmt(d,U)+' · 골드 <b>'+armF(g)+'</b>';
 const armIng=ci=>CRAFT[ci][6].map(g=>esc(itN(g[0]))+' '+num(g[1])+'개').join(' + ')+(CRAFT[ci][3]?' + '+fmtExp(CRAFT[ci][3])+' 골드':'');
-const armSel={};
+const armTitle=cd=>cd.bi!=null||cd.own?itN(cd.its[0].r):cd.g+' 장비 제작';
+const armSel={},armPick=cd=>cd.res.find(r=>r.N===armSel[cd.id])||cd.best;
+const ARMNEED={1:'제작할 수 없는 장비입니다. 위에서 거래 가능한 것을 살 때 값을 넣으면 계산합니다.',2:'제작하면 귀속으로 나와 보너스를 받지 못합니다. 값 기준에서 거래 가능한 것을 살 때 값을 넣어 주세요.',
+  3:'이번 주 보너스 한도가 다 찼습니다. 더 납품하면 보너스 없이 등급 카드와 같은 코인을 받습니다.',4:'제작할 수 없는 장비라서 재료 개수로는 셀 수 없습니다. 값 기준으로 바꿔 살 때 값을 넣어 주세요.'};
 function armCard(cd,R,top){
-  const c0=cd.its[0],bn=cd.bi!=null?ARM.bonus[cd.bi]:null,gc=GRADE[cd.g]||'#8a8f98',U=R.U;
-  const head='<div class="arm-h"><span class="dot" style="--c:'+gc+'"></span><b>'+(bn?esc(itN(c0.r)):esc(cd.g)+' 장비 제작')+'</b>'+
-    (bn?'<span class="badge k1">보너스 '+bn[0]+'%</span><span class="badge kx">서버당 '+bn[1]+'개</span>':'')+(top?'<span class="badge k0">가장 쌈</span>':'')+'</div>';
-  if(cd.need)return'<div class="arm-c">'+head+'<p class="arm-sub">'+esc(cd.g)+' · '+AKN[c0.k]+' · '+(cd.need===1?'제작할 수 없는 장비입니다. 위에서 장비 1개를 살 때 값을 넣으면 계산합니다.':'제작하면 귀속으로 나와 보너스를 받지 못합니다. 거래 가능한 것을 살 때 값을 위에 넣어 주세요.')+'</p></div>';
-  const L0=ARM.lv0,LM=L0+cd.res.length-1,pick=cd.res.find(r=>r.N===armSel[cd.id])||cd.best,o=cd.o;
-  const sub=bn?esc(cd.g)+' · '+AKN[c0.k]+(cd.buy?' · 거래 가능한 것을 사서 납품':' · '+armIng(c0.ci)):
+  const c0=cd.its[0],bn=cd.bi!=null,gc=GRADE[cd.g]||'#8a8f98',U=R.U;
+  const head='<div class="arm-h"><span class="dot" style="--c:'+gc+'"></span><b>'+esc(armTitle(cd))+'</b>'+
+    (bn?'<span class="badge k1">보너스 '+armF(cd.pct)+'%</span><span class="badge kx">남은 '+cd.left+'개</span>':cd.own?'<span class="badge kx">고른 품목</span>':'')+(top?'<span class="badge k0">가장 쌈</span>':'')+'</div>';
+  if(cd.need)return'<div class="arm-c">'+head+'<p class="arm-sub">'+esc(cd.g)+' · '+AKN[c0.k]+' · '+ARMNEED[cd.need]+'</p></div>';
+  const L0=ARM.lv0,LM=L0+cd.res.length-1,pick=armPick(cd),o=cd.o;
+  const sub=bn||cd.own?esc(cd.g)+' · '+AKN[c0.k]+(cd.buy?' · 거래 가능한 것을 사서 납품':' · '+armIng(c0.ci)):
     esc(itN(c0.r))+(cd.its.length>1?' 등 '+cd.its.length+'종':'')+' · '+armIng(c0.ci);
-  const grid='<div class="arm-g" role="group" aria-label="납품할 강화 단계">'+cd.res.map(r=>'<button type="button" data-ac="'+esc(cd.id)+'" data-al="'+r.N+'" aria-pressed="'+(r===pick)+'"'+(r===cd.best?' class="best"':'')+' title="+'+r.N+' 납품: 코인 1개당 '+armF(armPer(r,U,R.w))+' '+armUnit(U)+'"><small>+'+r.N+'</small><b>'+armF(armPer(r,U,R.w))+'</b></button>').join('')+'</div>';
+  const grid='<div class="arm-g" role="group" aria-label="납품할 강화 단계">'+cd.res.map(r=>'<button type="button" data-ac="'+esc(cd.id)+'" data-al="'+r.N+'" aria-pressed="'+(r===pick)+'"'+(r===cd.best?' class="best"':'')+' title="+'+r.N+' 납품"><small>+'+r.N+'</small><b>'+armF(armPer(r,U,R.w))+'</b></button>').join('')+'</div>';
   const bl=[];for(let s=0;s<pick.N;s++)if(pick.sb>0&&(pick.m>>s&1)&&s+2<=LM)bl.push('+'+s);
-  const one=(o.dia>0?'다이아 '+armF(o.dia):'')+(o.dia>0&&o.gold>0?' · ':'')+(o.gold>0?'골드 '+fmtExp(o.gold):'')||'0';
-  const per=U==='tot'?'다이아 <b>'+armF((pick.dia+pick.gold*R.w)/pick.coins)+'</b> <span class="cxt">(골드 포함)</span>':(U==='dia'?'다이아 <b>'+armF(pick.dia/pick.coins)+'</b> · ':'')+'골드 <b>'+armF(pick.gold/pick.coins)+'</b>';
-  const det='<dl class="arm-d"><dt>+'+pick.N+' 납품</dt><dd>코인 1개당 '+per+'</dd>'+
+  const one=[o.dia>0?(U==='cnt'?'재료 '+armF(o.dia)+'개':'다이아 '+armF(o.dia)):'',o.gold>0?'골드 '+fmtExp(o.gold):''].filter(Boolean).join(' · ')||'0';
+  const det='<dl class="arm-d"><dt>+'+pick.N+' 납품</dt><dd>코인 1개당 '+armBoth(pick.dia/pick.coins,pick.gold/pick.coins,U,R.w)+'</dd>'+
     '<dt>장비 1개당</dt><dd>기대 코인 <b>'+armF(pick.coins)+'</b>개 · 납품까지 가는 비율 '+(Math.round(pick.del*1000)/10)+'%'+(pick.del<.999?' <span class="cxt">(약 '+armF(1/pick.del)+'개에 1개)</span>':'')+'</dd>'+
     '<dt>강화석</dt><dd>일반 '+armF(pick.sn)+'개'+(pick.sb>0?' · 축복 '+armF(pick.sb)+'개 <span class="cxt">('+bl.join(', ')+'에서 사용)</span>':'')+'</dd>'+
     '<dt>장비 1개 값</dt><dd>'+one+(o.q>0?' <span class="cxt">· 대성공 '+(Math.round(o.q*1000)/10)+'%는 +'+o.ge+(o.sig?' 시그니처':'')+'</span>':'')+'</dd></dl>';
   return'<div class="arm-c'+(top?' top':'')+'">'+head+'<p class="arm-sub">'+sub+(cd.buy?'':' <button type="button" class="lnk" data-cgo="'+c0.r+'">제작법 보기</button>')+'</p>'+
     (cd.part?'<p class="hint">제작 성공품은 귀속이라 보너스 없이 셌습니다. 거래 가능하게 나오는 대성공('+(Math.round(o.q*1000)/10)+'%)에만 보너스를 넣었습니다.</p>':'')+grid+det+'</div>';
 }
+/* 목표 코인까지: 싼 방법부터 쓰되, 보너스 품목은 남은 개수까지만 쓴다 */
+function armPlan(R){
+  const a=state.arm,goal=armV(a.goal);if(!goal)return null;
+  const wt=R.w||1e-9,ok=R.cards.filter(c=>!c.need),one=ok.find(c=>c.id===a.plan),key=c=>{const r=armPick(c);return(r.dia+r.gold*wt)/r.coins};
+  const list=one?[one]:ok.slice().sort((p,q)=>key(p)-key(q)),steps=[],tot={dia:0,gold:0,sn:0,sb:0},mats={},buys=[];let left=goal;
+  for(const c of list){if(left<=1e-9)break;const r=armPick(c),cap=c.bi!=null&&!c.part?c.left/r.del*r.coins:Infinity,take=Math.min(left,cap),n=take/r.coins;if(!(n>0))continue;
+    steps.push({c,r,n,coins:take});left-=take;tot.dia+=n*r.dia;tot.gold+=n*r.gold;tot.sn+=n*r.sn;tot.sb+=n*r.sb;
+    const c0=c.its[0];
+    if(c.buy)buys.push(esc(itN(c0.r))+' '+armF(n)+'개');
+    else{const cr=CRAFT[c0.ci],okp=(cr[4]+cr[5])/100||1;for(const g of cr[6])armExpand(g[0],n*g[1]/okp,mats)}
+    if(c0.fr)armExpand(c0.fr,-n*r.brk*c0.fn,mats)}
+  return{goal,steps,left,tot,mats,buys,one:!!one};
+}
+function renderArmPlan(R){
+  const el=$('armplan'),sel=$('armpsel');if(!el)return;
+  if(sel){const ok=R.cards.filter(c=>!c.need),h='<option value="">가장 싼 것부터 섞어서</option>'+ok.map(c=>'<option value="'+esc(c.id)+'">'+esc(armTitle(c))+'만</option>').join('');
+    if(sel.dataset.h!==h){sel.innerHTML=h;sel.dataset.h=h}sel.value=ok.some(c=>c.id===state.arm.plan)?state.arm.plan:''}
+  const P=armPlan(R);
+  if(!P){el.innerHTML='<p class="hint">모으려는 코인 수를 넣으면, 그만큼 모을 때까지 만들 장비 수와 드는 재료를 계산합니다. 카드에서 고른 강화 단계를 그대로 씁니다.</p>';return}
+  const U=R.U,ms=Object.keys(P.mats).filter(r=>P.mats[r]>.005).sort((p,q)=>(GRO[itG(p)]||0)-(GRO[itG(q)]||0)||itN(p).localeCompare(itN(q),'ko'));
+  el.innerHTML='<ol class="arm-st">'+P.steps.map(s=>'<li><b>'+esc(armTitle(s.c))+'</b> <span class="nw">+'+s.r.N+' 납품</span> · '+(s.c.buy?'구매':'제작')+' 평균 <b>'+armF(s.n)+'</b>개'+(s.r.del<.999?' <span class="cxt">(납품 '+armF(s.n*s.r.del)+'개)</span>':'')+' → 코인 <b>'+num(s.coins)+'</b></li>').join('')+'</ol>'+
+    (P.left>1e-9?'<p class="hint c2t">보너스 한도 때문에 이 방법만으로는 '+num(P.goal-P.left)+'개까지만 모을 수 있습니다. 나머지 '+num(P.left)+'개는 다른 방법으로 채워야 합니다.</p>':'')+
+    '<dl class="arm-d"><dt>합계</dt><dd>'+armBoth(P.tot.dia,P.tot.gold,U,R.w)+'</dd>'+
+    '<dt>강화석</dt><dd>일반 '+armF(P.tot.sn)+'개'+(P.tot.sb>0?' · 축복 '+armF(P.tot.sb)+'개':'')+'</dd>'+
+    (ms.length?'<dt>재료</dt><dd>'+ms.map(r=>esc(itN(r))+' '+armF(P.mats[r])+'개').join(' · ')+'</dd>':'')+
+    (P.buys.length?'<dt>살 장비</dt><dd>'+P.buys.join(' · ')+'</dd>':'')+'</dl>'+
+    '<p class="hint">평균값입니다. 파괴가 있는 단계를 고르면 운에 따라 이보다 더 들거나 덜 듭니다. 파괴될 때 돌려받는 재료는 뺐습니다.</p>';
+}
 function renderArmOut(){
   if(!ARM||!$('armout'))return;
-  const R=armCalc(),ok=R.cards.filter(c=>!c.need),t=ok[0];
-  const msg=!t?'':'지금 값으로는 <b>'+(t.bi!=null?esc(itN(t.its[0].r)):esc(t.g)+' 장비')+'</b>를 <b>+'+t.best.N+'</b>에서 납품하는 것이 코인 1개당 '+armUnit(R.U)+' <b>'+armF(armPer(t.best,R.U,R.w))+'</b>'+(R.U==='tot'?'(골드 포함)':'')+'로 가장 쌉니다.';
-  const note=R.U==='gold'?'재료와 강화석 값을 넣지 않아 골드만으로 셌습니다. 값을 넣으면 다이아로 계산합니다.':R.U==='dia'?'칸의 숫자는 코인 1개당 다이아입니다. ‘골드 1만’ 값을 넣으면 제작비·강화비 골드까지 합쳐서 견줍니다.':'칸의 숫자는 코인 1개당 다이아입니다(골드를 다이아로 바꿔 더한 값).';
+  const R=armCalc(),ok=R.cards.filter(c=>!c.need),t=ok[0],U=R.U;
+  const msg=!t?'':'지금 기준으로는 <b>'+esc(t.bi!=null||t.own?armTitle(t):t.g+' 장비')+'</b>를 <b>+'+t.best.N+'</b>에서 납품하는 것이 코인 1개당 '+armAmt(armPer(t.best,U,R.w),U)+(U==='tot'?'(골드 포함)':'')+'로 가장 쌉니다.';
+  const note=U==='cnt'?'칸의 숫자는 코인 1개를 얻는 데 드는 재료 개수입니다. 골드와 강화석은 내역에 따로 나옵니다.':U==='gold'?'재료와 강화석 값을 넣지 않아 골드만으로 셌습니다. 값을 넣으면 다이아로 계산합니다.':U==='dia'?'칸의 숫자는 코인 1개당 다이아입니다. ‘골드 1만’ 값을 넣으면 제작비·강화비 골드까지 합쳐서 견줍니다.':'칸의 숫자는 코인 1개당 다이아입니다(골드를 다이아로 바꿔 더한 값).';
   html('armout',(msg?'<p class="arm-top">'+msg+'</p>':'')+'<p class="hint">'+note+' 칸을 누르면 그 단계의 내역이 나옵니다.</p>'+R.cards.map(c=>armCard(c,R,c===t)).join(''));
+  renderArmPlan(R);
 }
-function armField(l,attr,v,ph){return'<label class="field"><span class="field-l">'+l+'</span><span class="field-c"><input type="number" inputmode="decimal" min="0" step="any" '+attr+' value="'+esc(v||'')+'" placeholder="'+esc(ph||'0')+'"><span class="unit">다이아</span></span></label>'}
+function armField(l,attr,v,ph,unit){return'<label class="field"><span class="field-l">'+l+'</span><span class="field-c"><input type="number" inputmode="decimal" min="0" step="any" '+attr+' value="'+esc(v||'')+'" placeholder="'+esc(ph||'0')+'"><span class="unit">'+(unit||'다이아')+'</span></span></label>'}
 function renderArmPrice(){
   if(!ARM||!$('armprice'))return;const a=state.arm,it=a.mode==='i';
   document.querySelectorAll('#armmode [data-am]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.am===a.mode?'true':'false'));
-  const row=r=>{const ci=(CRAFT_BY[r]||[]).length===1?CRAFT_BY[r][0]:-1,i=ARMS.indexOf(r);
-    return'<label class="arm-p"><span class="nm">'+itIco(r,1)+'<span>'+esc(itN(r))+(i>=0?' <span class="cxt">'+['무기·보조 장비','방어구','장신구'][i>>1]+'</span>':'')+(ci>=0?'<small>직접 만들면 '+armIng(ci)+'</small>':'')+'</span></span><span class="field-c"><input type="number" inputmode="decimal" min="0" step="any" data-ap="'+r+'" value="'+esc(a.p[r]||'')+'" placeholder="'+armFb(r)+'" aria-label="'+esc(itN(r))+' 값"><span class="unit">다이아</span></span></label>'};
-  html('armprice','<div class="grid3">'+armField('노멀 재료','data-ag="n"',a.g.n)+armField('레어 재료','data-ag="r"',a.g.r)+armField('에픽 재료','data-ag="e"',a.g.e)+'</div>'+
+  if(a.mode==='c'){const subs=ARMM.filter(r=>armSub(r)),up=subs.filter(r=>/^상급 /.test(itN(r))),u0=up.length?armSub(up[0]):null;
+    html('armprice','<ul class="more-b arm-rule"><li>더 풀 수 없는 재료(노멀 재료, 제작법 조각, 파브라늄 등)를 종류와 상관없이 <b>1개</b>로 셉니다.</li>'+
+    (u0?'<li>상급 재료 1개 = 같은 종류 노멀 재료 '+num(u0[6][0][1])+'개'+(u0[3]?' + '+fmtExp(u0[3])+' 골드':'')+'</li>':'')+
+    [...new Set(subs.filter(r=>!up.includes(r)).map(r=>{const c=armSub(r),ep=/^에픽 .+ 제작법$/.test(itN(r));
+      return'<li>'+(ep?'에픽 제작법 1장 = 같은 종류 제작법 조각 '+num(c[6][0][1])+'개'+(c[3]?' + '+fmtExp(c[3])+' 골드':''):esc(itN(r))+' 1개 = '+armIng(CRAFT_BY[r][0]))+(armYield(c)!==1?' <span class="cxt">(평균 '+armF(armYield(c))+'장이 나옴)</span>':'')+'</li>'}))].join('')+
+    '<li>강화석은 재료 개수에 넣지 않고 내역에만 보여 줍니다. 축복 강화석은 쓰지 않는 것으로 셉니다.</li></ul>');return}
+  const row=r=>{const c=armSub(r),i=ARMS.indexOf(r);
+    return'<label class="arm-p"><span class="nm">'+itIco(r,1)+'<span>'+esc(itN(r))+(i>=0?' <span class="cxt">'+['무기·보조 장비','방어구','장신구'][i>>1]+'</span>':'')+(c?'<small>직접 만들면 '+armIng(CRAFT_BY[r][0])+'</small>':'')+'</span></span><span class="field-c"><input type="number" inputmode="decimal" min="0" step="any" data-ap="'+r+'" value="'+esc(a.p[r]||'')+'" placeholder="'+armFb(r)+'" aria-label="'+esc(itN(r))+' 값"><span class="unit">다이아</span></span></label>'};
+  html('armprice','<div class="grid3">'+armField('노멀 재료','data-ag="n"',a.g.n)+armField('레어 재료','data-ag="r"',a.g.r,'직접 제작')+armField('에픽 재료','data-ag="e"',a.g.e)+'</div>'+
     '<div class="grid3" style="margin-top:8px">'+armField('강화석','data-ag="s"',a.g.s)+armField('축복 강화석','data-ag="b"',a.g.b,'안 씀')+armField('골드 1만','data-agold',a.gold,'안 셈')+'</div>'+
-    (it?'<p class="arm-pg">따로 넣은 값이 위의 등급 값보다 먼저 쓰입니다. 비워 두면 등급 값을 씁니다.</p><div class="arm-pl">'+ARMM.map(row).join('')+'</div><p class="arm-pg">강화석</p><div class="arm-pl">'+ARMS.filter(r=>r!=null).map(row).join('')+'</div>':''));
+    '<p class="hint">거래소 값(다이아)을 넣습니다. 레어 재료를 비워 두면 노멀 재료 10개로 만들어 쓰는 값으로 셉니다. ‘골드 1만’은 골드 1만이 다이아로 얼마인지이고, 비워 두면 골드는 따로 보여 주기만 합니다. 축복 강화석은 값을 넣어야 계산에 넣습니다.</p>'+
+    (it?'<p class="arm-pg">따로 넣은 값이 위의 등급 값보다 먼저 쓰입니다. 비워 두면 등급 값을 쓰고, 그것도 없으면 직접 만드는 값으로 셉니다.</p><div class="arm-pl">'+ARMM.map(row).join('')+'</div><p class="arm-pg">강화석</p><div class="arm-pl">'+ARMS.filter(r=>r!=null).map(row).join('')+'</div>':''));
 }
 function renderArmBonus(){
-  if(!ARM||!$('armbonus'))return;const a=state.arm,KO={w:0,a:1,c:2};
+  if(!ARM||!$('armbonus'))return;const a=state.arm,KO={w:0,a:1,c:2},cnt=a.mode==='c';
   html('armbonus',ARM.bonus.map((bn,i)=>{
     const its=ARMC.filter(c=>c.b===i).sort((p,q)=>(GRO[p.g]||0)-(GRO[q.g]||0)||KO[p.k]-KO[q.k]||itN(p.r).localeCompare(itN(q.r),'ko')),gs=[];
     for(const c of its){const k=c.g+' · '+AKN[c.k];if(!gs.length||gs[gs.length-1][0]!==k)gs.push([k,[]]);gs[gs.length-1][1].push(c)}
     const cur=ARMBY[a.bon[i]]&&ARMBY[a.bon[i]].b===i?ARMBY[a.bon[i]]:null;
-    return'<div class="arm-b"><span class="arm-bl"><b>'+bn[0]+'%</b><small>서버당 '+bn[1]+'개</small></span><select class="select" data-ab="'+i+'" aria-label="'+bn[0]+'% 보너스 품목"><option value="">고르지 않음</option>'+
-      gs.map(g=>'<optgroup label="'+esc(g[0])+(g[1][0].ci<0?' (제작 불가)':'')+'">'+g[1].map(c=>'<option value="'+c.r+'"'+(cur===c?' selected':'')+'>'+esc(itN(c.r))+'</option>').join('')+'</optgroup>').join('')+'</select>'+
-      (cur?'<span class="field-c"><input type="number" inputmode="decimal" min="0" step="any" data-abuy="'+cur.r+'" value="'+esc(a.buy[cur.r]||'')+'" placeholder="살 때 값" aria-label="'+esc(itN(cur.r))+' 1개를 살 때 값"><span class="unit">다이아</span></span>':'<span></span>')+'</div>'}).join(''));
+    return'<div class="arm-bw"><div class="arm-b"><span class="arm-bl"><b>'+bn[0]+'%</b><small>서버당 '+bn[1]+'개</small></span><select class="select" data-ab="'+i+'" aria-label="'+bn[0]+'% 보너스 품목"><option value="">고르지 않음</option>'+
+      gs.map(g=>'<optgroup label="'+esc(g[0])+(g[1][0].ci<0?' (제작 불가)':'')+'">'+g[1].map(c=>'<option value="'+c.r+'"'+(cur===c?' selected':'')+'>'+esc(itN(c.r))+'</option>').join('')+'</optgroup>').join('')+'</select></div>'+
+      (cur?'<div class="grid3 arm-b3">'+armField('납품된 수','data-adone="'+i+'" max="'+bn[1]+'" step="1"',a.done[i],'0','/ '+bn[1])+(cnt?'':armField('살 때 값','data-abuy="'+cur.r+'"',a.buy[cur.r],cur.ci<0?'필요':'제작'))+armField('배율','data-apct="'+i+'"',a.pct[i],String(bn[0]),'%')+'</div>':'')+'</div>'}).join(''));
+}
+function renderArmX(){
+  const sel=$('armx');if(!sel||!ARM)return;const KO={w:0,a:1,c:2},gs=[];
+  const its=ARMC.filter(c=>c.ci>=0).sort((p,q)=>(GRO[p.g]||0)-(GRO[q.g]||0)||p.t-q.t||KO[p.k]-KO[q.k]||itN(p.r).localeCompare(itN(q.r),'ko'));
+  for(const c of its){const k=c.g+' '+c.t+'티어 · '+AKN[c.k];if(!gs.length||gs[gs.length-1][0]!==k)gs.push([k,[]]);gs[gs.length-1][1].push(c)}
+  sel.innerHTML='<option value="">고르지 않음</option>'+gs.map(g=>'<optgroup label="'+esc(g[0])+'">'+g[1].map(c=>'<option value="'+c.r+'">'+esc(itN(c.r))+(c.hid?' (도안)':'')+'</option>').join('')+'</optgroup>').join('');
+  sel.value=ARMBY[state.arm.x]&&ARMBY[state.arm.x].ci>=0?String(state.arm.x):'';
 }
 function renderArmRef(){
   if(!ARM||!$('armref'))return;const L0=ARM.lv0,gs=Object.keys(ARM.rw).sort((p,q)=>(GRO[p]||0)-(GRO[q]||0)),n=ARM.rw[gs[0]].length,E=ARM.ench.w||ARM.ench.a||ARM.ench.c,P=ARM.probs,pc=v=>v?(Math.round(v*10)/10)+'%':'—';
@@ -2889,19 +2988,24 @@ function setCalcView(v){
   let tm=0;const later=()=>{clearTimeout(tm);tm=setTimeout(()=>{renderArmOut();save()},120)};
   box.addEventListener('input',e=>{const t=e.target,d=t.dataset,a=state.arm;if(t.type!=='number')return;
     if(d.ag){a.g[d.ag]=t.value;if(a.mode==='i')box.querySelectorAll('[data-ap]').forEach(el=>{el.placeholder=armFb(+el.dataset.ap)})}
-    else if('agold' in d)a.gold=t.value;else if(d.ap){if(t.value==='')delete a.p[d.ap];else a.p[d.ap]=t.value}
-    else if(d.abuy){if(t.value==='')delete a.buy[d.abuy];else a.buy[d.abuy]=t.value}else return;
+    else if('agold' in d)a.gold=t.value;else if('agoal' in d)a.goal=t.value;
+    else if(d.ap){if(t.value==='')delete a.p[d.ap];else a.p[d.ap]=t.value}
+    else if(d.abuy){if(t.value==='')delete a.buy[d.abuy];else a.buy[d.abuy]=t.value}
+    else if(d.adone)a.done[+d.adone]=t.value;else if(d.apct)a.pct[+d.apct]=t.value;else return;
     later()});
   box.addEventListener('change',e=>{const t=e.target,d=t.dataset,a=state.arm;
-    if(d.ab!=null&&t.tagName==='SELECT'){a.bon[+d.ab]=t.value?+t.value:'';renderArmBonus();renderArmOut();save();const s=box.querySelector('select[data-ab="'+d.ab+'"]');if(s)s.focus()}
+    if(d.ab!=null&&t.tagName==='SELECT'){const i=+d.ab;a.bon[i]=t.value?+t.value:'';a.done[i]='';a.pct[i]='';renderArmBonus();renderArmOut();save();const s=box.querySelector('select[data-ab="'+d.ab+'"]');if(s)s.focus()}
+    else if(t.id==='armx'){a.x=t.value?+t.value:'';renderArmOut();save()}
+    else if(t.id==='armpsel'){a.plan=t.value;renderArmOut();save()}
     else if(d.asw){a[d.asw]=!!t.checked;renderArmOut();save()}});
   box.addEventListener('click',e=>{let b=e.target.closest('[data-am]');
-    if(b){state.arm.mode=b.dataset.am==='i'?'i':'g';renderArmPrice();renderArmOut();save();return}
+    if(b){state.arm.mode=['c','g','i'].includes(b.dataset.am)?b.dataset.am:'c';renderArmPrice();renderArmBonus();renderArmOut();save();return}
     b=e.target.closest('[data-al]');if(b){armSel[b.dataset.ac]=+b.dataset.al;const y=b.dataset.ac,l=b.dataset.al;renderArmOut();const n=box.querySelector('[data-ac="'+y+'"][data-al="'+l+'"]');if(n)n.focus();return}
     b=e.target.closest('[data-cgo]');if(b)openCraft(b.dataset.cgo)});
   for(const k of['sig','add','bnd']){const el=box.querySelector('[data-asw="'+k+'"]');if(el)el.checked=!!state.arm[k]}
+  const gi=box.querySelector('[data-agoal]');if(gi)gi.value=state.arm.goal||'';
   on('calcnav','click',e=>{const b=e.target.closest('[data-cv]');if(!b)return;setCalcView(b.dataset.cv);const pb=$('pbody');if(pb)pb.scrollTop=0;save()});
-  renderArmPrice();renderArmBonus();renderArmRef();setCalcView(state.calcv);
+  renderArmPrice();renderArmBonus();renderArmX();renderArmRef();setCalcView(state.calcv);
 })();
 /* ---- 게임 표의 확률·경험치 자료 ---- */
 (function renderExtra(){

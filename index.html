@@ -763,6 +763,10 @@ button.bt-n{justify-self:start;max-width:100%}
 .gd-c{display:flex;align-items:center;gap:var(--s3);padding:9px 12px;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r2);color:var(--mute);font-size:var(--fs-sm)}
 .gd-c code{min-width:0;overflow:hidden;text-overflow:ellipsis;font:600 14px/1.2 var(--mono);color:var(--text);letter-spacing:.04em;user-select:all;-webkit-user-select:all}
 .gd-n{display:flex;align-items:center;gap:var(--s2);color:var(--text-2);font-size:var(--fs-sm);white-space:nowrap}
+
+/* 선공 스폰 지점 설명 글자(지도의 보라 테두리와 같은 뜻) */
+.agt{color:#7c3aed;font-weight:600}
+:root[data-theme=dark] .agt{color:#c084fc}
 </style>
 <script>try{if(JSON.parse(localStorage.getItem('tempal-ore-map-v2')||'{}').theme==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
 </head>
@@ -842,7 +846,7 @@ button.bt-n{justify-self:start;max-width:100%}
           <label class="sw-row"><span><span class="sw-t">사냥터 경계와 몬스터<span class="na-tag">이 지도에는 없음</span></span><span class="sw-d">이름표를 누르면 몬스터 목록이 나옵니다.</span></span><input type="checkbox" class="switch" role="switch" id="lyArea"></label>
           <label class="sw-row"><span><span class="sw-t">히든 퀘스트<span class="na-tag">이 지도에는 없음</span></span><span class="sw-d">단서와 목표 위치입니다.</span></span><input type="checkbox" class="switch" role="switch" id="lyQuest"></label>
           <label class="sw-row"><span><span class="sw-t">배치 지점<span class="na-tag">이 지도에는 없음</span></span><span class="sw-d"><span class="pk" style="--c:#4cb782">사냥터</span> · <span class="pk" style="--c:#c9a0ff">NPC</span> · <span class="pk" style="--c:#5fd8ff">퀘스트</span> · <span class="pk" style="--c:#ff9d3d">포탈</span> · <span class="pk" style="--c:#ffd84d">데이터 큐브</span> · <span class="pk" style="--c:#aab3c0">거점</span> · <span class="pk" style="--c:#ff8fb1">보스 분신</span></span></span><input type="checkbox" class="switch" role="switch" id="lyPlace"></label>
-          <label class="sw-row"><span><span class="sw-t">몬스터 스폰 지점<span class="na-tag">이 지도에는 없음</span></span><span class="sw-d"><span class="c2t">빨강</span>은 원거리·마법입니다. 누르면 목록이 나옵니다.</span></span><input type="checkbox" class="switch" role="switch" id="lyMob"></label>
+          <label class="sw-row"><span><span class="sw-t">몬스터 스폰 지점<span class="na-tag">이 지도에는 없음</span></span><span class="sw-d"><span class="c2t">빨강</span>은 원거리·마법, <span class="agt">보라 테두리</span>는 선공입니다. 누르면 목록이 나옵니다.</span></span><input type="checkbox" class="switch" role="switch" id="lyMob"></label>
           <label class="sw-row"><span><span class="sw-t">지명</span></span><input type="checkbox" class="switch" role="switch" id="lab"></label>
           <label class="sw-row"><span><span class="sw-t">묶음 테두리와 위험 색<span class="na-tag">이 지도에는 없음</span></span><span class="sw-d">광물을 3종 이하로 켰을 때와 추천 위치 탭에서 표시합니다.</span></span><input type="checkbox" class="switch" role="switch" id="rings"></label>
         </div>
@@ -1108,6 +1112,7 @@ button.bt-n{justify-self:start;max-width:100%}
       <li><i class="g-dot" style="--c:#5fd8ff"></i>히든 퀘스트 단서</li>
       <li><i class="g-sq" style="--c:#4cb782"></i>사냥터 이름표 (색은 위험도)</li>
       <li><i class="g-sq" style="--c:#eb5757;width:6px;height:6px;margin:0 3px"></i>몬스터 스폰 지점 (빨강은 원거리·마법)</li>
+      <li><i class="g-sq" style="--c:#eb5757;width:6px;height:6px;margin:0 1px;border:2px solid #c084fc"></i>선공 몬스터가 있는 스폰 지점 (보라 테두리)</li>
       <li><i class="g-dot" style="--c:#ff9d3d"></i>배치 지점 (포탈·NPC·거점 등)</li>
     </ul>
     <h3>단축키</h3>
@@ -1162,7 +1167,7 @@ const $=id=>document.getElementById(id);
 function fatal(msg){const el=$('fatal'),m=$('fatalmsg');if(m)m.textContent=msg;if(el)el.hidden=false}
 let D=null;try{D=JSON.parse($('data').textContent)}catch(e){}
 if(!D||!Array.isArray(D.charts)||!D.charts.length||!D.ores){fatal('지도 데이터를 읽지 못했습니다. 파일을 끝까지 내려받았는지 확인한 뒤 다시 열어 주세요.');return}
-const cv=$('cv'),stage=$('stage'),tip=$('tip'),ctx=cv&&cv.getContext?cv.getContext('2d',{alpha:false}):null;
+const cv=$('cv'),stage=$('stage'),tip=$('tip');let ctx=cv&&cv.getContext?cv.getContext('2d',{alpha:false}):null;
 if(!ctx||!stage||!tip){fatal('이 브라우저에서는 지도를 그릴 수 없습니다. 최신 브라우저에서 다시 열어 주세요.');return}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* 화면 도우미: 요소가 없어도 멈추지 않는다 */
@@ -1401,7 +1406,8 @@ function markers(){
 
 /* ---- 화면·좌표 ---- */
 let cw=1,ch=1,dpr=1,view={s:1,x:0,y:0},hover=null,pinned=null,raf=0,touched=false;
-const minSide=()=>Math.min(cw,ch);
+let LMR=0;   /* 장면을 여백 있는 캔버스에 그리는 동안의 여백(px). 그동안에도 화면 크기는 원래대로 센다 */
+const minSide=()=>Math.min(cw,ch)-2*LMR;
 function bbox(groups){let x0=1,y0=1,x1=0,y1=0,n=0;for(const g of groups)for(const p of g.points){const x=p[0]/1e5,y=p[1]/1e5;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;n++}return n?{x0,y0,x1,y1}:null}
 function fitBox(b){
   if(!b)b={x0:0,y0:0,x1:1,y1:1};
@@ -1418,7 +1424,7 @@ function fitCurrent(){
 }
 function zoomAt(px,py,f){
   const ns=Math.max(minSide()*.5,Math.min(minSide()*80,view.s*f)),k=ns/view.s;
-  view.x=px-(px-view.x)*k;view.y=py-(py-view.y)*k;view.s=ns;touched=true;draw();
+  view.x=px-(px-view.x)*k;view.y=py-(py-view.y)*k;view.s=ns;touched=true;drawV();
 }
 function resize(){
   const r=stage.getBoundingClientRect();if(r.width<2||r.height<2)return;
@@ -1429,7 +1435,36 @@ function resize(){
 }
 
 /* ---- 그리기 ---- */
-function draw(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;paint()})}
+/* draw(): 점·표식·이름표가 바뀌었을 때. drawV(): 지도 위치·배율이나 마우스 올림처럼 겉만 바뀌었을 때 */
+function draw(){dirty=true;drawV()}
+function drawV(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;paint()})}
+/* 장면(고리·점·이름표·표식)은 여백을 둔 별도 캔버스에 한 번 그려 두고 화면에는 옮겨 붙인다.
+   지도를 끌 때는 다시 그리지 않고, 확대·축소 중에는 늘여 붙였다가 SCENE_GAP 마다 새로 그린다. */
+const SCENE_GAP=120,SCENE_MAX=450;let LAY=null,lctx=null,L0=null,dirty=true,sceneT=0,sceneTm=0,PV={x:0,y:0,s:0},viewT=0;
+function renderScene(c){
+  const M=Math.round(Math.min(220,minSide()*.18)*dpr)/dpr,pw=Math.round((cw+2*M)*dpr),ph=Math.round((ch+2*M)*dpr);
+  if(!LAY){LAY=document.createElement('canvas');lctx=LAY.getContext('2d')}
+  if(LAY.width!==pw||LAY.height!==ph){LAY.width=pw;LAY.height=ph}
+  const mc=ctx,mv=view,mw=cw,mh=ch;
+  ctx=lctx;view={s:mv.s,x:mv.x+M,y:mv.y+M};cw=mw+2*M;ch=mh+2*M;LMR=M;
+  try{ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,cw,ch);ctx.globalAlpha=1;paintScene(c)}
+  finally{ctx=mc;view=mv;cw=mw;ch=mh;LMR=0}
+  L0={x:mv.x,y:mv.y,s:mv.s,M,pw,ph,key:c.key,cw:mw,ch:mh,dpr};dirty=false;sceneT=performance.now();
+}
+function paintLayer(c){
+  let need=dirty||!L0||L0.key!==c.key||L0.dpr!==dpr||L0.cw!==cw||L0.ch!==ch;
+  const now=performance.now();if(PV.x!==view.x||PV.y!==view.y||PV.s!==view.s){PV={x:view.x,y:view.y,s:view.s};viewT=now}
+  if(!need){const k=view.s/L0.s,dx=view.x-(L0.x+L0.M)*k,dy=view.y-(L0.y+L0.M)*k;
+    if(k!==1||dx>0||dy>0||dx+L0.pw/dpr*k<cw||dy+L0.ph/dpr*k<ch){
+      const idle=now-viewT,since=now-sceneT;
+      if(k===1?since>=SCENE_GAP:idle>=SCENE_GAP||(since>=SCENE_MAX&&(k<.6||k>1.7)))need=true;
+      else{clearTimeout(sceneTm);sceneTm=setTimeout(drawV,k===1?SCENE_GAP-since+1:SCENE_GAP-idle+1)}}}
+  if(need)renderScene(c);
+  const k=view.s/L0.s,dx=(view.x-(L0.x+L0.M)*k)*dpr,dy=(view.y-(L0.y+L0.M)*k)*dpr;
+  ctx.setTransform(1,0,0,1,0,0);
+  if(k===1)ctx.drawImage(LAY,Math.round(dx),Math.round(dy));else ctx.drawImage(LAY,dx,dy,L0.pw*k,L0.ph*k);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+}
 function dotR(){const z=view.s/minSide();return Math.max(2.6,Math.min(10,2.6+1.25*Math.log2(Math.max(z,1))))*state.size*(chart().total<400?1.45:1)}
 function activeGroups(){const s=sel();return chart().groups.filter(g=>s.has(g.ore)&&(!state.region||g.region===state.region))}
 const RINGC=['#4cb782','#f2c94c','#eb5757'];
@@ -1448,6 +1483,19 @@ function paint(){
     ctx.fillStyle='#0f1011';ctx.fillRect(view.x,view.y,view.s,view.s);
     ctx.fillStyle='#8a8f98';ctx.font='500 14px'+FONT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('지도를 불러오는 중입니다…',cw/2,ch/2);
   }
+  paintLayer(c);paintTop(c);
+}
+/* 광물 점 하나를 미리 그려 둔 작은 그림. 점마다 원을 새로 그리면 테두리 계산이 무거워서, 색·크기별로 한 번만 그리고 찍는다 */
+const SPR=new Map();
+function dotSprite(col,r,big,dim){
+  const key=col+'|'+r.toFixed(2)+'|'+(big?1:0)+(dim?1:0)+'|'+dpr;let c=SPR.get(key);if(c)return c;
+  if(SPR.size>300)SPR.clear();
+  const lw=big?4.2:2.4,h=Math.ceil((r+lw/2+1)*dpr);c=document.createElement('canvas');c.width=c.height=h*2;
+  const g=c.getContext('2d');g.beginPath();g.arc(h,h,r*dpr,0,6.2832);g.lineWidth=lw*dpr;g.strokeStyle='rgba(6,8,14,.92)';g.stroke();g.fillStyle=col;g.fill();
+  if(big&&!dim){g.lineWidth=1.4*dpr;g.strokeStyle='#fff';g.stroke()}
+  SPR.set(key,c);return c;
+}
+function paintScene(c){
   const s=sel(),R=dotR(),showRings=ringsOn();
   const ringR=cl=>cl.rad*view.s+R*2+6;
   if(showRings)for(const r of RECS){
@@ -1469,21 +1517,19 @@ function paint(){
   if(state.lyMob&&c.mobs)paintMobs(c);
   const gs=c.groups.filter(g=>s.has(g.ore)).map(g=>({g,dim:!!state.region&&g.region!==state.region,o:ORE[g.ore]}))
     .sort((a,b)=>(b.dim-a.dim)||(a.o.big-b.o.big)||(GRANK[a.o.grade]-GRANK[b.o.grade]));
+  ctx.setTransform(1,0,0,1,0,0);   /* 스프라이트는 화면 픽셀에 맞춰 찍어야 또렷하다 */
   for(const{g,dim,o}of gs){
-    const r=R*(o.big?1.5:1);
-    ctx.globalAlpha=dim?.14:1;ctx.beginPath();
+    const r=R*(o.big?1.5:1),sp=dotSprite(o.color,r,o.big,dim),h=sp.width/2,rr=h/dpr;
+    ctx.globalAlpha=dim?.14:1;
     for(const p of g.points){
       const x=p[0]/1e5*view.s+view.x,y=p[1]/1e5*view.s+view.y;
-      if(x<-r||y<-r||x>cw+r||y>ch+r)continue;
-      ctx.moveTo(x+r,y);ctx.arc(x,y,r,0,6.2832);
+      if(x<-rr||y<-rr||x>cw+rr||y>ch+rr)continue;
+      ctx.drawImage(sp,Math.round(x*dpr)-h,Math.round(y*dpr)-h);
     }
-    ctx.lineWidth=o.big?4.2:2.4;ctx.strokeStyle='rgba(6,8,14,.92)';ctx.stroke();
-    ctx.fillStyle=o.color;ctx.fill();
-    if(o.big&&!dim){ctx.lineWidth=1.4;ctx.strokeStyle='#fff';ctx.stroke()}
   }
-  ctx.globalAlpha=1;
+  ctx.globalAlpha=1;ctx.setTransform(dpr,0,0,dpr,0,0);
   if(state.labels)paintLabels(c);
-  paintMarkers();paintBossTimers(c);
+  paintMarkers();
   if(showRings){
     ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='600 11.5px'+FONT;
     for(const r of RECS){
@@ -1497,15 +1543,18 @@ function paint(){
       ctx.fillStyle=on?'#08090a':col;ctx.fillText(t,x,y+.5);
     }
   }
+  paintMobFocus(c);
+}
+function paintTop(c){
+  ctx.lineJoin='round';paintBossTimers(c);
   if(flyPin){const x=flyPin.x*view.s+view.x,y=flyPin.y*view.s+view.y,t=REDUCE?.35:(performance.now()%1200)/1200,rr=10+t*14;
     ctx.beginPath();ctx.arc(x,y,rr,0,6.2832);ctx.lineWidth=2.5;ctx.strokeStyle='rgba(255,225,77,'+(1-t)+')';ctx.stroke();
     ctx.beginPath();ctx.arc(x,y,7,0,6.2832);ctx.lineWidth=3;ctx.strokeStyle='rgba(6,8,14,.9)';ctx.stroke();ctx.lineWidth=2;ctx.strokeStyle='#ffe14d';ctx.stroke();
     ctx.font='700 13px'+FONT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=3.5;ctx.strokeStyle='rgba(6,8,14,.92)';ctx.strokeText(flyPin.n,x,y-20);ctx.fillStyle='#ffe14d';ctx.fillText(flyPin.n,x,y-20);
-    if(!REDUCE)draw();}
-  paintMobFocus(c);
+    if(!REDUCE)drawV();}
   paintRuler(c);
   paintScale(c);
-  const cur=pinned||hover;
+  const R=dotR(),cur=pinned||hover;
   if(cur){
     const x=(cur.mk?cur.mk.x:cur.p[0]/1e5)*view.s+view.x,y=(cur.mk?cur.mk.y:cur.p[1]/1e5)*view.s+view.y,r=cur.mk?13:R*(ORE[cur.g.ore].big?1.5:1)+5;
     ctx.beginPath();ctx.arc(x,y,r,0,6.2832);ctx.lineWidth=4;ctx.strokeStyle='rgba(6,8,14,.9)';ctx.stroke();
@@ -1521,21 +1570,26 @@ function paintMobFocus(c){
   for(const p of ps){const x=p[0]*view.s+view.x,y=p[1]*view.s+view.y;if(x<-r||y<-r||x>cw+r||y>ch+r)continue;ctx.moveTo(x,y-r);ctx.lineTo(x+r,y);ctx.lineTo(x,y+r);ctx.lineTo(x-r,y);ctx.closePath()}
   ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle='rgba(6,8,14,.92)';ctx.stroke();ctx.fillStyle='#ff4fd8';ctx.fill();ctx.lineWidth=1.3;ctx.strokeStyle='#fff';ctx.stroke();
 }
+/* 선공 몬스터가 섞인 묶음인지. 게임 표의 AI 이름으로 가른 값이라 바뀌지 않는다 */
+function packAg(c){return c.agp||(c.agp=(c.mpacks||[]).map(p=>p.some(id=>D.monsters[id]&&D.monsters[id].ag===1)))}
+const AGC='#c084fc';
 function paintMobs(c){
-  const k3=packCls(c),r=Math.max(1.8,dotR()*.5),COL=['rgba(200,210,225,.6)','rgba(242,201,76,.9)','rgba(235,87,87,.9)'];
-  for(let k=0;k<3;k++){ctx.beginPath();for(const q of c.mobs){if(k3[q[2]]!==k)continue;const x=q[0]/1e5*view.s+view.x,y=q[1]/1e5*view.s+view.y;if(x<-r||y<-r||x>cw+r||y>ch+r)continue;ctx.rect(x-r,y-r,r*2,r*2)}ctx.fillStyle=COL[k];ctx.fill()}
+  const k3=packCls(c),ag=packAg(c),r=Math.max(1.8,dotR()*.5),w=Math.max(1.6,r*.55),R2=r+w,COL=['rgba(200,210,225,.6)','rgba(242,201,76,.9)','rgba(235,87,87,.9)'];
+  const vis=[];for(const q of c.mobs){const x=q[0]/1e5*view.s+view.x,y=q[1]/1e5*view.s+view.y;if(x<-R2||y<-R2||x>cw+R2||y>ch+R2)continue;vis.push(x,y,q[2])}
+  ctx.fillStyle=AGC;for(let i=0;i<vis.length;i+=3)if(ag[vis[i+2]])ctx.fillRect(vis[i]-R2,vis[i+1]-R2,R2*2,R2*2);
+  for(let k=0;k<3;k++){ctx.fillStyle=COL[k];for(let i=0;i<vis.length;i+=3)if(k3[vis[i+2]]===k)ctx.fillRect(vis[i]-r,vis[i+1]-r,r*2,r*2)}
 }
 const TILE=new Map();
 function paintTiles(c){
-  const n=c.tiles,ts=view.s/n,now=performance.now();
+  const n=c.tiles,ts=view.s/n,now=performance.now();let vis=0;
   for(let ty=0;ty<n;ty++)for(let tx=0;tx<n;tx++){
     const x=view.x+tx*ts,y=view.y+ty*ts;if(x>cw||y>ch||x+ts<0||y+ts<0)continue;
     const k=c.key+'-'+tx+'-'+ty;let t=TILE.get(k);
-    if(!t){const el=document.getElementById('tile-'+k);if(!el)continue;t={img:new Image(),at:now};t.img.onload=draw;t.img.src=el.textContent.trim();TILE.set(k,t)}
-    t.at=now;
+    if(!t){const el=document.getElementById('tile-'+k);if(!el)continue;t={img:new Image(),at:now};t.img.onload=drawV;t.img.src=el.textContent.trim();TILE.set(k,t)}
+    t.at=now;vis++;
     if(t.img.complete&&t.img.naturalWidth)ctx.drawImage(t.img,x,y,ts+.5,ts+.5);
   }
-  if(TILE.size>6){const old=[...TILE.entries()].sort((a,b)=>a[1].at-b[1].at).slice(0,TILE.size-6);for(const[k,t]of old){t.img.onload=null;t.img.src='';TILE.delete(k)}}
+  const keep=Math.max(6,vis);if(TILE.size>keep){const old=[...TILE.entries()].filter(e=>e[1].at<now).sort((a,b)=>a[1].at-b[1].at).slice(0,TILE.size-keep);for(const[k,t]of old){t.img.onload=null;t.img.src='';TILE.delete(k)}}
 }
 const MKS={boss:['#ff4d4d',9],elite:['#ff9d3d',7],goal:['#ffe14d',6],clue:['#5fd8ff',5],area:['#fff',4],place:['#9aa6b6',5]};
 const PCAT={hunt:['#4cb782','사냥터'],npc:['#c9a0ff','NPC'],quest:['#5fd8ff','퀘스트'],portal:['#ff9d3d','포탈'],base:['#aab3c0','거점'],town:['#ffe9a8','마을'],chest:['#ffd84d','데이터 큐브'],clone:['#ff8fb1','보스 분신']};
@@ -1696,10 +1750,10 @@ cv.addEventListener('pointerdown',e=>{
 });
 cv.addEventListener('pointermove',e=>{
   const q=pos(e),p=ptrs.get(e.pointerId);
-  if(!p&&ruler){if(e.pointerType==='mouse'){rulerAt=q;cv.style.cursor='';if(ruler.length)draw()}return}
-  if(!p){if(e.pointerType==='mouse'){const h=pick(q.x,q.y);if((h&&(h.p||h.mk))!==(hover&&(hover.p||hover.mk))){hover=h;if(!pinned)draw()}cv.style.cursor=h?'pointer':''}return}
+  if(!p&&ruler){if(e.pointerType==='mouse'){rulerAt=q;cv.style.cursor='';if(ruler.length)drawV()}return}
+  if(!p){if(e.pointerType==='mouse'){const h=pick(q.x,q.y);if((h&&(h.p||h.mk))!==(hover&&(hover.p||hover.mk))){hover=h;if(!pinned)drawV()}cv.style.cursor=h?'pointer':''}return}
   const dx=q.x-p.x,dy=q.y-p.y;p.x=q.x;p.y=q.y;
-  if(ptrs.size===1){moved+=Math.abs(dx)+Math.abs(dy);if(moved>5){view.x+=dx;view.y+=dy;hover=null;touched=true;flyPin=null;draw()}}
+  if(ptrs.size===1){moved+=Math.abs(dx)+Math.abs(dy);if(moved>5){view.x+=dx;view.y+=dy;hover=null;touched=true;flyPin=null;drawV()}}
   else if(ptrs.size===2&&pinch){
     const[a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y),cx=(a.x+b.x)/2,cy=(a.y+b.y)/2;
     view.x+=cx-pinch.cx;view.y+=cy-pinch.cy;if(pinch.d>0)zoomAt(cx,cy,d/pinch.d);
@@ -1708,10 +1762,10 @@ cv.addEventListener('pointermove',e=>{
 });
 const up=e=>{
   const had=ptrs.has(e.pointerId);ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;
-  if(!ptrs.size){cv.classList.remove('drag');if(had&&moved<=5&&e.type==='pointerup'){const q=pos(e);if(ruler){ruler.push({x:(q.x-view.x)/view.s,y:(q.y-view.y)/view.s});renderRuler();draw();return}pinned=pick(q.x,q.y);hover=null;draw()}}
+  if(!ptrs.size){cv.classList.remove('drag');if(had&&moved<=5&&e.type==='pointerup'){const q=pos(e);if(ruler){ruler.push({x:(q.x-view.x)/view.s,y:(q.y-view.y)/view.s});renderRuler();drawV();return}pinned=pick(q.x,q.y);hover=null;drawV()}}
 };
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-cv.addEventListener('pointerleave',()=>{if(rulerAt){rulerAt=null;draw()}if(hover){hover=null;draw()}});
+cv.addEventListener('pointerleave',()=>{if(rulerAt){rulerAt=null;drawV()}if(hover){hover=null;drawV()}});
 cv.addEventListener('wheel',e=>{e.preventDefault();const q=pos(e);zoomAt(q.x,q.y,Math.exp(-e.deltaY*(e.deltaMode?0.05:0.0016)))},{passive:false});
 on('zin','click',()=>zoomAt(cw/2,ch/2,1.6));on('zout','click',()=>zoomAt(cw/2,ch/2,1/1.6));
 on('fit','click',()=>{pinned=null;focusCl=null;focusSet=null;fitCurrent();renderRecs()});
@@ -1735,7 +1789,7 @@ addEventListener('keydown',e=>{
   if(e.key==='+'||e.key==='=')zoomAt(cw/2,ch/2,1.4);
   else if(e.key==='-')zoomAt(cw/2,ch/2,1/1.4);
   else if(e.key==='0')fitCurrent();
-  else if(e.target===cv&&e.key.indexOf('Arrow')===0){const d=72;view.x+=e.key==='ArrowLeft'?d:e.key==='ArrowRight'?-d:0;view.y+=e.key==='ArrowUp'?d:e.key==='ArrowDown'?-d:0;hover=null;touched=true;flyPin=null;draw();e.preventDefault()}
+  else if(e.target===cv&&e.key.indexOf('Arrow')===0){const d=72;view.x+=e.key==='ArrowLeft'?d:e.key==='ArrowRight'?-d:0;view.y+=e.key==='ArrowUp'?d:e.key==='ArrowDown'?-d:0;hover=null;touched=true;flyPin=null;drawV();e.preventDefault()}
 });
 
 /* ---- 다시 그려도 키보드 초점을 잃지 않게 한다 ---- */
@@ -1993,7 +2047,7 @@ function setOpen(o){document.body.classList.toggle('open',!!o);const t=$('toggle
 function syncSheet(){const s=$('scrim');if(s)s.hidden=!(MQ.matches&&document.body.classList.contains('open'))}
 if(MQ.addEventListener)MQ.addEventListener('change',syncSheet);else if(MQ.addListener)MQ.addListener(syncSheet);
 function setRegion(r){state.region=r||null;focusCl=null;focusSet=null;refresh();fitCurrent();if(state.tab==='map'&&MQ.matches)setOpen(false)}
-function loadImg(c){if(c.img)return;c.img=new Image();c.img.onload=draw;c.img.src=c.img_src}
+function loadImg(c){if(c.img)return;c.img=new Image();c.img.onload=drawV;c.img.src=c.img_src}
 function setChart(k){
   if(!CH[k]||k===state.chart)return;if(ruler)setRuler(false);chart().view=view;state.chart=k;state.region=null;focusCl=null;focusSet=null;const c=chart();loadImg(c);
   renderTabs();renderLayers();clearMat();refresh();renderDex();
@@ -2239,7 +2293,7 @@ function btStep(){
     else if(t.a<1&&left<=btLeadMs()){t.a=1;chg=true;if(state.btAlert)btNotify(n+' 출현 '+state.btLead+'분 전입니다.')}}
   if(chg){save();renderBoss()}
   else{document.querySelectorAll('#btrun .bt-r').forEach(r=>{const t=state.bt[r.dataset.bn],e=r.querySelector('.js-bleft');if(t&&e)e.textContent=fmtLeft(t.e-now)});renderBossBadge()}
-  if(state.lyBoss&&(chart().boss||[]).some(b=>state.bt[b.t]))draw();
+  if(state.lyBoss&&(chart().boss||[]).some(b=>state.bt[b.t]))drawV();
 }
 function btLoop(){
   if(!Object.keys(state.bt).length){if(btTick){clearInterval(btTick);btTick=0}renderBossBadge();return}
